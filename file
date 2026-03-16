@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Skypath Digital — Your Imagination, Optimized!</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --black: #0a0a0a;
+      --white: #f9f9f9;
+      --accent: #1a6abf;
+      --muted: rgba(10,10,10,0.38);
+      --bg-light: #f8f7f5;
+      --radius: 12px;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter Tight', sans-serif; background: #fff; color: var(--black); -webkit-font-smoothing: antialiased; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(248,247,245,0.55);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(255,255,255,0.35);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 40px;
+      transition: background .3s;
+    }
+    nav.scrolled {
+      background: rgba(248,247,245,0.82);
+    }
+    .nav-logo { height: 48px; }
+    .nav-links { display: flex; gap: 8px; align-items: center; }
+    .nav-links a {
+      font-size: 15px; font-weight: 600; color: var(--black); text-decoration: none;
+      padding: 8px 16px; border-radius: 50px; opacity: 0.62; transition: opacity .2s, background .2s;
+    }
+    .nav-links a:hover { opacity: 1; }
+    .nav-cta {
+      background: var(--accent) !important; color: var(--white) !important;
+      opacity: 1 !important; padding: 10px 22px !important;
+    }
+    .nav-cta:hover { background: #145aa0 !important; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      background: linear-gradient(200deg, #0d1b2e 0%, #1a4f8a 100%);
+      display: flex; align-items: flex-end;
+      padding: 60px 40px 80px;
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(216deg, transparent 0%, #000 100%);
+      mix-blend-mode: luminosity;
+    }
+    /* grid overlay */
+    .hero::after {
+      content: '';
+      position: absolute; inset: 0; z-index: 1;
+      background-image:
+        linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+      background-size: 72px 72px;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+    }
+    /* floating orbs */
+    .hero-orb {
+      position: absolute; border-radius: 50%; filter: blur(80px);
+      pointer-events: none; z-index: 1;
+    }
+    .hero-orb-1 {
+      width: 520px; height: 520px;
+      background: radial-gradient(circle, rgba(26,106,191,.55) 0%, transparent 70%);
+      top: -120px; left: -80px;
+      animation: orbFloat1 12s ease-in-out infinite;
+    }
+    .hero-orb-2 {
+      width: 380px; height: 380px;
+      background: radial-gradient(circle, rgba(90,180,255,.35) 0%, transparent 70%);
+      bottom: 60px; right: 10%;
+      animation: orbFloat2 15s ease-in-out infinite;
+    }
+    .hero-orb-3 {
+      width: 260px; height: 260px;
+      background: radial-gradient(circle, rgba(0,200,180,.25) 0%, transparent 70%);
+      top: 40%; left: 38%;
+      animation: orbFloat3 18s ease-in-out infinite;
+    }
+    @keyframes orbFloat1 {
+      0%,100% { transform: translate(0,0) scale(1); }
+      33%      { transform: translate(60px, 40px) scale(1.08); }
+      66%      { transform: translate(-30px, 70px) scale(.95); }
+    }
+    @keyframes orbFloat2 {
+      0%,100% { transform: translate(0,0) scale(1); }
+      40%      { transform: translate(-50px,-40px) scale(1.1); }
+      70%      { transform: translate(30px, 20px) scale(.92); }
+    }
+    @keyframes orbFloat3 {
+      0%,100% { transform: translate(0,0) scale(1); }
+      50%      { transform: translate(40px,-60px) scale(1.15); }
+    }
+    /* canvas particles */
+    #heroCanvas {
+      position: absolute; inset: 0; z-index: 1;
+      pointer-events: none; width: 100%; height: 100%;
+    }
+    /* mouse spotlight */
+    .hero-spotlight {
+      position: absolute; inset: 0; z-index: 1; pointer-events: none;
+      background: radial-gradient(circle 340px at 50% 50%, rgba(90,180,255,.10) 0%, transparent 70%);
+      transition: background .05s linear;
+    }
+    .hero-inner { position: relative; z-index: 2; max-width: 1200px; width: 100%; margin: 0 auto; display: flex; gap: 80px; align-items: flex-end; }
+    .hero-left { flex: 1; }
+    .tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 13px; font-weight: 600; letter-spacing: .08em;
+      color: var(--white); margin-bottom: 24px; text-transform: uppercase;
+    }
+    .tag-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+    .hero h1 {
+      font-size: clamp(64px, 10vw, 140px); font-weight: 600;
+      line-height: 1.05; letter-spacing: -.04em;
+      color: var(--white); margin-bottom: 0;
+    }
+    .hero-right {
+      flex: 0 0 280px; padding-bottom: 8px;
+      background: rgba(255,255,255,0.07);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 16px;
+      padding: 24px 20px;
+    }
+    .hero-services { border-top: 1px solid rgba(249,249,249,.25); }
+    .hero-service-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 0; border-bottom: 1px solid rgba(249,249,249,.25);
+      color: var(--white); font-size: 17px; font-weight: 400; cursor: default;
+      transition: opacity .2s;
+    }
+    .hero-service-row:hover { opacity: .7; }
+    .hero-service-num { opacity: .5; font-size: 17px; }
+
+    /* ── SECTION WRAPPER ── */
+    .section { padding: 80px 40px; }
+    .container { max-width: 1200px; margin: 0 auto; }
+    .section-tag { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--black); margin-bottom: 20px; }
+    .section-tag .tag-dot { background: var(--accent); }
+    h2.section-title { font-size: clamp(36px, 5vw, 62px); font-weight: 600; letter-spacing: -.02em; line-height: 1.2; }
+    h2.section-title.light { color: var(--white); }
+
+    /* ── ABOUT ── */
+    .about { background: #fff; }
+    .about-grid { display: flex; gap: 80px; align-items: flex-start; }
+    .about-left { flex: 1; }
+    .about-quote {
+      font-size: clamp(24px, 3vw, 36px); font-weight: 500; line-height: 1.4;
+      letter-spacing: -.02em; margin-top: 32px;
+    }
+    .about-quote .dim { color: var(--muted); }
+    .about-right { flex: 0 0 340px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding-top: 60px; }
+    .stat-box {
+      background: rgba(248,247,245,0.6);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.7);
+      border-radius: var(--radius); padding: 28px 20px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .stat-box:hover { transform: translateY(-4px); box-shadow: 0 8px 32px rgba(0,0,0,0.1); }
+    .stat-num { font-size: 52px; font-weight: 700; letter-spacing: -2px; line-height: 1; color: var(--accent); }
+    .stat-label { font-size: 14px; color: var(--muted); margin-top: 8px; line-height: 1.4; }
+
+    /* ── SERVICES ── */
+    .services-section { background: var(--black); }
+    .services-inner { display: flex; gap: 80px; align-items: flex-start; }
+    .services-left { flex: 1; }
+    .services-list { margin-top: 48px; border-top: 1px solid rgba(249,249,249,.25); }
+    .service-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 28px 0; border-bottom: 1px solid rgba(249,249,249,.25);
+      cursor: pointer; transition: opacity .2s;
+    }
+    .service-item:hover { opacity: .7; }
+    .service-item.active { opacity: 1; background: rgba(249,249,249,.08); }
+    .service-item-left { display: flex; gap: 60px; align-items: center; }
+    .service-num { font-size: 36px; font-weight: 600; letter-spacing: -.02em; color: var(--white); opacity: .4; }
+    .service-name { font-size: 36px; font-weight: 600; letter-spacing: -.02em; color: var(--white); opacity: .4; }
+    .service-arrow {
+      width: 52px; height: 52px; border-radius: 50%; background: var(--white);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .service-arrow svg { transform: rotate(-45deg); }
+    .services-right { flex: 0 0 420px; }
+    .services-img { width: 100%; height: 520px; object-fit: cover; border-radius: var(--radius); filter: grayscale(30%); }
+
+    /* ── REVIEWS ── */
+    .reviews-section { background: var(--bg-light); }
+    .reviews-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 48px; }
+    .review-card {
+      background: rgba(255,255,255,0.65);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.85);
+      border-radius: var(--radius); padding: 28px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .review-card:hover { transform: translateY(-4px); box-shadow: 0 10px 36px rgba(0,0,0,0.12); }
+    .review-stars { color: #f5a623; font-size: 16px; margin-bottom: 16px; }
+    .review-text { font-size: 17px; font-weight: 500; line-height: 1.5; margin-bottom: 20px; }
+    .review-author { font-size: 18px; font-weight: 600; }
+    .review-source { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+    /* ── CONTACT ── */
+    .contact-section { background: linear-gradient(135deg, #eef3fb 0%, #f8f7f5 100%); }
+    .contact-grid { display: flex; gap: 80px; margin-top: 48px; }
+    .contact-info { flex: 1; }
+    .info-row { display: flex; gap: 16px; margin-bottom: 28px; align-items: flex-start; }
+    .info-icon { font-size: 20px; margin-top: 2px; flex-shrink: 0; }
+    .info-text { font-size: 16px; line-height: 1.6; color: #444; }
+    .info-text a { color: var(--accent); text-decoration: none; }
+    .contact-form {
+      flex: 1;
+      background: rgba(255,255,255,0.6);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.8);
+      border-radius: 20px;
+      padding: 36px;
+      box-shadow: 0 8px 40px rgba(26,106,191,0.08);
+    }
+    .form-row { display: flex; gap: 16px; }
+    .form-group { margin-bottom: 16px; flex: 1; }
+    input, textarea, select {
+      width: 100%; padding: 14px 16px;
+      background: rgba(255,255,255,0.75); border: 1px solid rgba(224,221,217,0.8);
+      border-radius: 8px; font-family: inherit; font-size: 15px; color: var(--black);
+      outline: none; transition: border .2s, background .2s;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    textarea { height: 120px; resize: vertical; }
+    .btn-submit {
+      width: 100%; padding: 16px; background: var(--accent); color: #fff;
+      border: none; border-radius: 50px; font-family: inherit; font-size: 16px;
+      font-weight: 600; cursor: pointer; transition: background .2s;
+    }
+    .btn-submit:hover { background: #145aa0; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--black); color: rgba(249,249,249,.6);
+      padding: 48px 40px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px;
+    }
+    footer img { height: 40px; }
+    .footer-center { text-align: center; font-size: 14px; }
+    .footer-right { font-size: 14px; text-align: right; }
+    .footer-right a { color: #5ab4ff; text-decoration: none; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      nav { padding: 16px 20px; }
+      .nav-links { display: none; }
+      .hero { padding: 90px 20px 60px; }
+      .hero-inner { flex-direction: column; gap: 40px; }
+      .hero-right { flex: none; width: 100%; }
+      .section { padding: 60px 20px; }
+      .about-grid, .services-inner, .contact-grid { flex-direction: column; gap: 40px; }
+      .about-right { flex: none; width: 100%; }
+      .services-right { flex: none; width: 100%; }
+      .services-img { height: 300px; }
+      .reviews-grid { grid-template-columns: 1fr; }
+      footer { flex-direction: column; text-align: center; }
+      .footer-right { text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <img src="brand-logo-removebg-preview (1).png" alt="Skypath Digital" class="nav-logo">
+  <div class="nav-links">
+    <a href="#about">About</a>
+    <a href="#services">Services</a>
+    <a href="#reviews">Reviews</a>
+    <a href="#contact" class="nav-cta">Get In Touch</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="heroSection">
+  <div class="hero-spotlight" id="heroSpotlight"></div>
+  <div class="hero-orb hero-orb-1"></div>
+  <div class="hero-orb hero-orb-2"></div>
+  <div class="hero-orb hero-orb-3"></div>
+  <canvas id="heroCanvas"></canvas>
+  <div class="hero-inner">
+    <div class="hero-left">
+      <div class="tag"><span class="tag-dot"></span> Globally Excelling Marketing Agency</div>
+      <h1>Skypath<br>Digital</h1>
+    </div>
+    <div class="hero-right">
+      <div class="tag" style="color:var(--white); margin-bottom:16px;">
+        <span>What we do</span>
+        <svg width="13" height="15" viewBox="0 0 13 15" fill="none"><path d="M8.25 0L0 0V1.833H6.417V11.158L2.796 7.537L1.5 8.833L7.333 14.667L13.167 8.833L11.871 7.537L8.25 11.158Z" fill="#f9f9f9"/></svg>
+      </div>
+      <div class="hero-services">
+        <div class="hero-service-row"><span>SEO &amp; Internet Marketing</span><span class="hero-service-num">01</span></div>
+        <div class="hero-service-row"><span>Web Design &amp; Development</span><span class="hero-service-num">02</span></div>
+        <div class="hero-service-row"><span>Social Media Marketing</span><span class="hero-service-num">03</span></div>
+        <div class="hero-service-row"><span>AI &amp; Machine Learning</span><span class="hero-service-num">04</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about section" id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-left">
+        <div class="section-tag"><span class="tag-dot"></span> About Us</div>
+        <h2 class="section-title">Your Imagination,<br>Optimized!</h2>
+        <p class="about-quote">
+          <span>"At Skypath Digital, we believe great digital marketing goes beyond — </span>
+          <span class="dim">it tells stories, drives growth, and builds the connections that matter most."</span>
+        </p>
+      </div>
+      <div class="about-right">
+        <div class="stat-box"><div class="stat-num">2021</div><div class="stat-label">Established in Mumbai, Maharashtra</div></div>
+        <div class="stat-box"><div class="stat-num">4.8★</div><div class="stat-label">Google Rating · 4.813 reviews</div></div>
+        <div class="stat-box"><div class="stat-num">8+</div><div class="stat-label">Digital services offered</div></div>
+        <div class="stat-box"><div class="stat-num">24/7</div><div class="stat-label">Support available</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="services-section section" id="services">
+  <div class="container">
+    <div class="services-inner">
+      <div class="services-left">
+        <div class="section-tag" style="color:var(--white);"><span class="tag-dot"></span> Services</div>
+        <h2 class="section-title light">Timeless digital<br>solutions</h2>
+        <div class="services-list">
+          <div class="service-item" data-service="Search Engine Optimization">
+            <div class="service-item-left">
+              <span class="service-num">01.</span>
+              <span class="service-name">Search Engine Optimization</span>
+            </div>
+            <div class="service-arrow"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 13L13 1M13 1H4M13 1V10" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round"/></svg></div>
+          </div>
+          <div class="service-item" data-service="Social Media Marketing">
+            <div class="service-item-left">
+              <span class="service-num">02.</span>
+              <span class="service-name">Social Media Marketing</span>
+            </div>
+            <div class="service-arrow"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 13L13 1M13 1H4M13 1V10" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round"/></svg></div>
+          </div>
+          <div class="service-item" data-service="Web Design & Development">
+            <div class="service-item-left">
+              <span class="service-num">03.</span>
+              <span class="service-name">Web Design &amp; Development</span>
+            </div>
+            <div class="service-arrow"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 13L13 1M13 1H4M13 1V10" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round"/></svg></div>
+          </div>
+          <div class="service-item" data-service="Email & SMS Marketing">
+            <div class="service-item-left">
+              <span class="service-num">04.</span>
+              <span class="service-name">Email &amp; SMS Marketing</span>
+            </div>
+            <div class="service-arrow"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 13L13 1M13 1H4M13 1V10" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round"/></svg></div>
+          </div>
+          <div class="service-item" data-service="AI & Machine Learning">
+            <div class="service-item-left">
+              <span class="service-num">05.</span>
+              <span class="service-name">AI &amp; Machine Learning</span>
+            </div>
+            <div class="service-arrow"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 13L13 1M13 1H4M13 1V10" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round"/></svg></div>
+          </div>
+          <div class="service-item" data-service="Graphic Designing">
+            <div class="service-item-left">
+              <span class="service-num">06.</span>
+              <span class="service-name">Graphic Designing</span>
+            </div>
+            <div class="service-arrow"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 13L13 1M13 1H4M13 1V10" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round"/></svg></div>
+          </div>
+          <div class="service-item" data-service="Online Reputation Management">
+            <div class="service-item-left">
+              <span class="service-num">07.</span>
+              <span class="service-name">Online Reputation Management</span>
+            </div>
+            <div class="service-arrow"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 13L13 1M13 1H4M13 1V10" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round"/></svg></div>
+          </div>
+          <div class="service-item" data-service="Media Buying & Advertising">
+            <div class="service-item-left">
+              <span class="service-num">08.</span>
+              <span class="service-name">Media Buying &amp; Advertising</span>
+            </div>
+            <div class="service-arrow"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 13L13 1M13 1H4M13 1V10" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round"/></svg></div>
+          </div>
+        </div>
+      </div>
+      <div class="services-right">
+        <img id="servicesImg" src="https://source.unsplash.com/featured/800x520/?digital-marketing" alt="Services" class="services-img" onerror="this.onerror=null;this.src='https://via.placeholder.com/800x520?text=Image+Unavailable';">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section class="reviews-section section" id="reviews">
+  <div class="container">
+    <div class="section-tag"><span class="tag-dot"></span> Client Feedback</div>
+    <h2 class="section-title">Reflections from<br>our clients</h2>
+    <div class="reviews-grid">
+      <div class="review-card">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">"One of the best Digital Marketing Company near me."</p>
+        <div class="review-author">Akshata Kshirsagar</div>
+        <div class="review-source">Google Review</div>
+      </div>
+      <div class="review-card">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">"Recommend as one of the best digital marketing company in Mumbai."</p>
+        <div class="review-author">Ajay Raj</div>
+        <div class="review-source">Google Review</div>
+      </div>
+      <div class="review-card">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">"Rated 4.8/5 by 17 voters for outstanding digital marketing services."</p>
+        <div class="review-author">Justdial Users</div>
+        <div class="review-source">Justdial · 17 votes</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact-section section" id="contact">
+  <div class="container">
+    <div class="section-tag"><span class="tag-dot"></span> Get In Touch</div>
+    <h2 class="section-title">Ready to grow<br>your business?</h2>
+    <div class="contact-grid">
+      <div class="contact-info">
+        <div class="info-row">
+          <span class="info-icon">📍</span>
+          <p class="info-text">203, Sai Arpan Building, Joggers Park, PG Vora Rd, behind High School, Shanti Vihar, Mira Road East, Mira Bhayandar, Maharashtra 401107</p>
+        </div>
+        <div class="info-row">
+          <span class="info-icon">📞</span>
+          <p class="info-text"><a href="tel:+919702929267">097029 29267</a></p>
+        </div>
+        <div class="info-row">
+          <span class="info-icon">🕐</span>
+          <p class="info-text">Open · Closes 6 PM</p>
+        </div>
+        <div class="info-row">
+          <span class="info-icon">⭐</span>
+          <p class="info-text">4.813 Google Reviews · Award Winning · Fair Prices</p>
+        </div>
+      </div>
+      <div class="contact-form">
+        <form>
+          <div class="form-row">
+            <div class="form-group"><input type="text" placeholder="Your Name" required></div>
+            <div class="form-group"><input type="tel" placeholder="Phone Number" required></div>
+          </div>
+          <div class="form-group"><input type="email" placeholder="Email Address" required></div>
+          <div class="form-group">
+            <select>
+              <option value="" disabled selected>Service Interested In</option>
+              <option>SEO</option>
+              <option>Social Media Marketing</option>
+              <option>Web Design &amp; Development</option>
+              <option>Email / SMS Marketing</option>
+              <option>AI &amp; Machine Learning</option>
+              <option>Graphic Designing</option>
+              <option>Online Reputation Management</option>
+              <option>Media Buying &amp; Advertising</option>
+            </select>
+          </div>
+          <div class="form-group"><textarea placeholder="Tell us about your project..."></textarea></div>
+          <button type="submit" class="btn-submit">Send Message →</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <img src="brand-logo-removebg-preview (1).png" alt="Skypath Digital">
+  <div class="footer-center">
+    <p>Your Imagination, Optimized!</p>
+    <p style="margin-top:6px;">© 2024 Skypath Digital · Mira Road East, Mumbai</p>
+  </div>
+  <div class="footer-right">
+    <a href="tel:+919702929267">097029 29267</a>
+  </div>
+</footer>
+
+<script>
+  // Hero canvas particles
+  (function () {
+    const canvas = document.getElementById('heroCanvas');
+    const section = document.getElementById('heroSection');
+    const ctx = canvas.getContext('2d');
+    let W, H, dots = [];
+
+    function resize() {
+      W = canvas.width  = section.offsetWidth;
+      H = canvas.height = section.offsetHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    for (let i = 0; i < 90; i++) {
+      dots.push({
+        x: Math.random() * W, y: Math.random() * H,
+        r: Math.random() * 1.4 + .4,
+        vx: (Math.random() - .5) * .35,
+        vy: (Math.random() - .5) * .35,
+        a: Math.random() * .55 + .15
+      });
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      dots.forEach(d => {
+        d.x += d.vx; d.y += d.vy;
+        if (d.x < 0) d.x = W; if (d.x > W) d.x = 0;
+        if (d.y < 0) d.y = H; if (d.y > H) d.y = 0;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(180,220,255,${d.a})`;
+        ctx.fill();
+      });
+      // draw connecting lines between nearby dots
+      for (let i = 0; i < dots.length; i++) {
+        for (let j = i + 1; j < dots.length; j++) {
+          const dx = dots[i].x - dots[j].x, dy = dots[i].y - dots[j].y;
+          const dist = Math.sqrt(dx*dx + dy*dy);
+          if (dist < 110) {
+            ctx.beginPath();
+            ctx.moveTo(dots[i].x, dots[i].y);
+            ctx.lineTo(dots[j].x, dots[j].y);
+            ctx.strokeStyle = `rgba(120,190,255,${.18 * (1 - dist/110)})`;
+            ctx.lineWidth = .6;
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(draw);
+    }
+    draw();
+  })();
+
+  // Hero mouse spotlight
+  (function () {
+    const section = document.getElementById('heroSection');
+    const spotlight = document.getElementById('heroSpotlight');
+    section.addEventListener('mousemove', e => {
+      const rect = section.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width  * 100).toFixed(1);
+      const y = ((e.clientY - rect.top)  / rect.height * 100).toFixed(1);
+      spotlight.style.background = `radial-gradient(circle 380px at ${x}% ${y}%, rgba(90,180,255,.13) 0%, transparent 70%)`;
+    });
+    section.addEventListener('mouseleave', () => {
+      spotlight.style.background = 'radial-gradient(circle 340px at 50% 50%, rgba(90,180,255,.10) 0%, transparent 70%)';
+    });
+  })();
+
+  // Nav glass on scroll
+  (function () {
+    const nav = document.querySelector('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 40);
+    });
+  })();
+
+  (function () {
+    const img = document.getElementById('servicesImg');
+    const items = document.querySelectorAll('.service-item[data-service]');
+    const unsplashBase = 'https://source.unsplash.com/featured/800x520/?';
+    const fallbackImg = 'https://via.placeholder.com/800x520?text=Image+Unavailable';
+
+    img.onerror = () => { img.src = fallbackImg; };
+
+    function setServiceImage(serviceName) {
+      if (!serviceName) return;
+      img.alt = serviceName;
+      img.src = unsplashBase + encodeURIComponent(serviceName);
+    }
+
+    items.forEach((item) => {
+      item.addEventListener('click', () => {
+        const service = item.dataset.service;
+        setServiceImage(service);
+        items.forEach((other) => other.classList.toggle('active', other === item));
+      });
+    });
+
+    if (items.length) {
+      setServiceImage(items[0].dataset.service);
+      items[0].classList.add('active');
+    }
+  })();
+</script>
+
+</body>
+</html>
